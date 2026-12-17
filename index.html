@@ -3,14 +3,18 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Setting Fleet OB &amp; Support Equipment</title>
+  <title>Pit Dispatch &amp; Fleet Setting — Mining Operations</title>
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
   <header class="topbar no-print">
-    <div>
-      <h1>MINING DISPATCH &amp; FLEET SETTING</h1>
-      <p class="subtitle">Tarik data Unit, Operator &amp; Rute untuk Setting Fleet OB/Coal &amp; Support Equipment</p>
+    <div class="brand-wrap">
+      <span class="hazard-stripe" aria-hidden="true"></span>
+      <div>
+        <div class="eyebrow">PIT CONTROL &amp; DISPATCH BOARD</div>
+        <h1>MINING DISPATCH &amp; FLEET SETTING</h1>
+        <p class="subtitle">Alokasi Fleet OB / Coal Trimming &amp; Support Equipment Berbasis Google Sheets</p>
+      </div>
     </div>
     <div class="topbar-actions">
       <span id="syncStatus" class="status-pill">Memuat...</span>
@@ -27,11 +31,35 @@
   <main class="page">
     <div id="alertBanner" class="alert hidden no-print" role="alert"></div>
 
+    <!-- Dashboard Ringkasan Operasional Shift -->
+    <section class="kpi-grid no-print" aria-label="Ringkasan Dashboard Operasional">
+      <article class="kpi-card kpi-amber">
+        <span class="kpi-label">BLOK FLEET AKTIF</span>
+        <strong id="kpiFleetBlocks" class="kpi-value">0</strong>
+        <span id="kpiFleetSub" class="kpi-sub">Shift terpilih</span>
+      </article>
+      <article class="kpi-card kpi-blue">
+        <span class="kpi-label">EXCAVATOR &amp; HAULER</span>
+        <strong id="kpiHaulingUnits" class="kpi-value">0</strong>
+        <span id="kpiHaulingSub" class="kpi-sub">0 EX · 0 HD</span>
+      </article>
+      <article class="kpi-card kpi-green">
+        <span class="kpi-label">SUPPORT EQUIPMENT</span>
+        <strong id="kpiSupportUnits" class="kpi-value">0</strong>
+        <span id="kpiSupportSub" class="kpi-sub">Tersimpan + Draft</span>
+      </article>
+      <article class="kpi-card kpi-slate">
+        <span class="kpi-label">RUTE &amp; MANPOWER READY</span>
+        <strong id="kpiMasterSummary" class="kpi-value">0 / 0</strong>
+        <span class="kpi-sub">Rute Master · OP Hadir</span>
+      </article>
+    </section>
+
     <!-- Header Informasi Shift Bersama -->
     <section class="sheet-card meta-bar">
       <div class="meta-grid">
         <div class="meta-field">
-          <label for="opDate">Tanggal</label>
+          <label for="opDate">Tanggal Operasi</label>
           <input id="opDate" type="date" />
         </div>
         <div class="meta-field">
@@ -41,8 +69,8 @@
         <div class="meta-field">
           <label for="opShift">Shift</label>
           <select id="opShift">
-            <option value="DS">DS (Day Shift)</option>
-            <option value="NS">NS (Night Shift)</option>
+            <option value="DS">DS (Day Shift — 06:00–18:00)</option>
+            <option value="NS">NS (Night Shift — 18:00–06:00)</option>
           </select>
         </div>
         <div class="meta-field">
@@ -55,7 +83,7 @@
     <!-- TAB 1: SETTING FLEET OB & COAL TRIMMING -->
     <section id="fleetTab" class="tab-panel active">
       <div class="sheet-card">
-        <div class="sheet-banner banner-blue">
+        <div class="sheet-banner banner-mining">
           <h2>SETTING FLEET OVERBURDEN DAN COAL TRIMMING</h2>
           <span id="metaFleetLabel" class="sheet-meta-tag"></span>
         </div>
