@@ -3,109 +3,284 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Mining Fleet Setting</title>
+  <title>Setting Fleet OB &amp; Support Equipment</title>
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
-  <header class="topbar">
+  <header class="topbar no-print">
     <div>
-      <h1>Mining Fleet Setting</h1>
-      <p class="subtitle">Penyusunan alokasi Excavator &amp; Dump Truck per Front &amp; Shift</p>
+      <h1>MINING DISPATCH &amp; FLEET SETTING</h1>
+      <p class="subtitle">Tarik data Unit, Operator &amp; Rute untuk Setting Fleet OB/Coal &amp; Support Equipment</p>
     </div>
     <div class="topbar-actions">
-      <span id="syncStatus" class="badge badge-neutral">Siap</span>
-      <button id="refreshBtn" type="button" class="btn btn-secondary">Refresh Data</button>
+      <span id="syncStatus" class="status-pill">Memuat...</span>
+      <button id="refreshBtn" type="button" class="btn btn-light">Refresh Data</button>
+      <button id="printBtn" type="button" class="btn btn-accent">Print / PDF</button>
     </div>
   </header>
 
-  <main class="container">
-    <div id="alertBox" class="alert hidden" role="alert"></div>
+  <nav class="tabbar no-print">
+    <button type="button" class="tab-btn active" data-tab="fleetTab">1. Setting Fleet OB &amp; Coal Trimming</button>
+    <button type="button" class="tab-btn" data-tab="supportTab">2. Setting Support Equipment</button>
+  </nav>
 
-    <section class="card">
-      <h2>Form Penyusunan Fleet</h2>
-      <form id="fleetForm" class="form-grid">
-        <div class="field">
-          <label for="dateInput">Tanggal Operasi</label>
-          <input id="dateInput" name="date" type="date" required />
+  <main class="page">
+    <div id="alertBanner" class="alert hidden no-print" role="alert"></div>
+
+    <!-- Header Informasi Shift Bersama -->
+    <section class="sheet-card meta-bar">
+      <div class="meta-grid">
+        <div class="meta-field">
+          <label for="opDate">Tanggal</label>
+          <input id="opDate" type="date" />
         </div>
-
-        <div class="field">
-          <label for="shiftInput">Shift</label>
-          <select id="shiftInput" name="shift" required>
-            <option value="SHIFT_1">SHIFT_1 (Siang)</option>
-            <option value="SHIFT_2">SHIFT_2 (Malam)</option>
+        <div class="meta-field">
+          <label for="opDay">Hari</label>
+          <input id="opDay" type="text" readonly />
+        </div>
+        <div class="meta-field">
+          <label for="opShift">Shift</label>
+          <select id="opShift">
+            <option value="DS">DS (Day Shift)</option>
+            <option value="NS">NS (Night Shift)</option>
           </select>
         </div>
-
-        <div class="field">
-          <label for="frontInput">Front / Pit</label>
-          <input id="frontInput" name="front_pit" type="text" placeholder="Contoh: Pit North - Seam B" required />
+        <div class="meta-field">
+          <label for="opDispatcher">Dispatcher / PIC</label>
+          <input id="opDispatcher" type="text" value="Dispatcher" />
         </div>
-
-        <div class="field">
-          <label for="materialInput">Material</label>
-          <select id="materialInput" name="material">
-            <option value="OB">OB (Overburden)</option>
-            <option value="COAL">COAL</option>
-            <option value="ORE">ORE</option>
-          </select>
-        </div>
-
-        <div class="field">
-          <label for="excavatorSelect">Pilih Excavator (1 Unit)</label>
-          <select id="excavatorSelect" name="excavator_code" required>
-            <option value="">-- Memuat unit excavator --</option>
-          </select>
-          <small id="excavatorHint" class="hint"></small>
-        </div>
-
-        <div class="field">
-          <label for="actorInput">Dispatcher / PIC</label>
-          <input id="actorInput" name="updated_by" type="text" placeholder="Nama / NIK / Dispatcher" value="dispatcher" />
-        </div>
-
-        <div class="field field-full">
-          <div class="trucks-header">
-            <label>Pilih Dump Truck Tersedia</label>
-            <span id="ratioSummary" class="ratio-pill">Truck terpilih: 0 | Est. Match Factor: -</span>
-          </div>
-          <div id="trucksContainer" class="trucks-grid">
-            <p class="muted">Memuat daftar dump truck...</p>
-          </div>
-        </div>
-
-        <div class="field field-full form-actions">
-          <button id="submitBtn" type="submit" class="btn btn-primary">Simpan Fleet</button>
-          <button id="resetBtn" type="button" class="btn btn-secondary">Reset Pilihan</button>
-        </div>
-      </form>
+      </div>
     </section>
 
-    <section class="card">
-      <div class="section-head">
-        <h2>Daftar Fleet Tersimpan</h2>
-        <span id="fleetCount" class="muted">0 fleet</span>
+    <!-- TAB 1: SETTING FLEET OB & COAL TRIMMING -->
+    <section id="fleetTab" class="tab-panel active">
+      <div class="sheet-card">
+        <div class="sheet-banner banner-blue">
+          <h2>SETTING FLEET OVERBURDEN DAN COAL TRIMMING</h2>
+          <span id="metaFleetLabel" class="sheet-meta-tag"></span>
+        </div>
+
+        <form id="fleetBuilderForm" class="builder-grid no-print">
+          <div class="field">
+            <label for="fleetSlotSelect">Blok Fleet</label>
+            <select id="fleetSlotSelect">
+              <option value="FLEET 1">FLEET 1</option>
+              <option value="FLEET 2">FLEET 2</option>
+              <option value="FLEET 3">FLEET 3</option>
+              <option value="FLEET 4">FLEET 4</option>
+              <option value="FLEET 5">FLEET 5</option>
+              <option value="FLEET 6">FLEET 6</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label for="fleetMaterial">Tipe Pekerjaan</label>
+            <select id="fleetMaterial">
+              <option value="OB">OVERBURDEN (OB)</option>
+              <option value="COAL TRIMMING">COAL TRIMMING</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label for="routeSelect">Tarik Front / Rute / Disposal</label>
+            <select id="routeSelect">
+              <option value="">-- Pilih Rute Master atau Ketik Manual --</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label for="frontPitInput">Lokasi Front / Loading Point</label>
+            <input id="frontPitInput" type="text" placeholder="Contoh: PIT MERANTI - LOADING POINT 01" required />
+          </div>
+
+          <div class="field">
+            <label for="captainPtInput">Captain / PT</label>
+            <input id="captainPtInput" type="text" placeholder="Contoh: CAPTAIN / PT" />
+          </div>
+
+          <div class="field">
+            <label for="excaUnitSelect">Pilih Excavator (1 Unit)</label>
+            <select id="excaUnitSelect" required>
+              <option value="">-- Memuat Excavator --</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label for="excaOpSelect">Pilih Operator Excavator</label>
+            <select id="excaOpSelect" required>
+              <option value="">-- Memuat Operator --</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label for="truckKmInput">Keterangan / Jarak (KM) Truck</label>
+            <input id="truckKmInput" type="text" value="KM - 0070" placeholder="Contoh: KM - 0070" />
+          </div>
+
+          <div class="field field-span-all">
+            <label>Tarik Dump Truck &amp; Pasangkan Operator Tersedia</label>
+            <div id="truckPickerList" class="truck-picker-grid"></div>
+          </div>
+
+          <div class="field field-span-all action-row">
+            <button id="saveFleetBtn" type="submit" class="btn btn-primary">Simpan Blok Fleet ke Sheets</button>
+            <button id="clearFleetBtn" type="button" class="btn btn-secondary">Bersihkan Pilihan</button>
+          </div>
+        </form>
+
+        <!-- Grid Blok Fleet Mirip Lembar Setting Fleet -->
+        <div class="sub-heading">Grid Alokasi Fleet Tersimpan</div>
+        <div id="fleetGridContainer" class="fleet-cards-grid">
+          <p class="muted">Belum ada blok fleet tersimpan untuk tanggal &amp; shift ini.</p>
+        </div>
+
+        <!-- Tabel Validasi Rute & Disposal + Sign-Off -->
+        <div class="bottom-grid">
+          <table class="mini-table">
+            <thead>
+              <tr class="row-red">
+                <th>KODE</th>
+                <th>VALIDASI RUTE / FRONT / DISPOSAL</th>
+                <th>CATATAN / KM</th>
+              </tr>
+            </thead>
+            <tbody id="routeValidationBody"></tbody>
+          </table>
+
+          <table class="mini-table signoff-table">
+            <thead>
+              <tr>
+                <th>Dibuat Oleh:</th>
+                <th>Diperiksa Oleh:</th>
+                <th>Disetujui Oleh:</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr class="sign-space">
+                <td></td>
+                <td></td>
+                <td></td>
+              </tr>
+              <tr>
+                <td><strong>LEAD OF MINE</strong></td>
+                <td><strong>LEAD OF MINE</strong></td>
+                <td><strong>SECTION HEAD</strong></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
       </div>
-      <div class="table-wrap">
-        <table>
-          <thead>
-            <tr>
-              <th>Fleet ID</th>
-              <th>Tanggal</th>
-              <th>Shift</th>
-              <th>Front / Pit</th>
-              <th>Material</th>
-              <th>Excavator</th>
-              <th>Dump Truck</th>
-              <th>Status</th>
-            </tr>
-          </thead>
-          <tbody id="fleetTableBody">
-            <tr>
-              <td colspan="8" class="muted center">Belum ada data fleet.</td>
-            </tr>
-          </tbody>
-        </table>
+    </section>
+
+    <!-- TAB 2: SETTING SUPPORT EQUIPMENT -->
+    <section id="supportTab" class="tab-panel">
+      <div class="sheet-card">
+        <div class="sheet-banner banner-green">
+          <h2>SETTING SUPPORT EQUIPMENT</h2>
+          <span id="metaSupportLabel" class="sheet-meta-tag"></span>
+        </div>
+
+        <form id="supportForm" class="builder-grid no-print">
+          <div class="field">
+            <label for="supportCategory">Kategori Support</label>
+            <select id="supportCategory">
+              <option value="EXCAVATOR DOZER">EXCAVATOR DOZER</option>
+              <option value="DOZER">DOZER</option>
+              <option value="GRADER">GRADER</option>
+              <option value="WATER TRUCK">WATER TRUCK</option>
+              <option value="COMPACTOR">COMPACTOR</option>
+              <option value="LV / SARANA">LV / SARANA</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label for="supportUnitSelect">Pilih Unit Support</label>
+            <select id="supportUnitSelect" required>
+              <option value="">-- Memuat Unit Support --</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label for="supportOpSelect">Pilih Operator</label>
+            <select id="supportOpSelect">
+              <option value="">-- Tanpa Operator (Unmanned) --</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label for="supportLastPos">Last Position</label>
+            <input id="supportLastPos" type="text" placeholder="Contoh: FRONT LOADING / DISPOSAL" />
+          </div>
+
+          <div class="field">
+            <label for="supportKet">Keterangan / KM</label>
+            <input id="supportKet" type="text" placeholder="Contoh: KM - 0070 / STANDBY" />
+          </div>
+
+          <div class="field action-align-end">
+            <button type="submit" class="btn btn-primary">Tambah ke Daftar Support</button>
+          </div>
+        </form>
+
+        <div class="sub-heading">Daftar Alokasi Support Equipment</div>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr class="row-green">
+                <th>KATEGORI</th>
+                <th>UNIT</th>
+                <th>OPERATOR</th>
+                <th>SN</th>
+                <th>LAST POSITION</th>
+                <th>KETERANGAN</th>
+              </tr>
+            </thead>
+            <tbody id="supportDraftBody">
+              <tr>
+                <td colspan="6" class="muted center">Belum ada item support ditambahkan.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="action-row no-print">
+          <button id="saveSupportBtn" type="button" class="btn btn-primary">Simpan Semua Support ke Sheets</button>
+        </div>
+
+        <div class="bottom-grid">
+          <table class="mini-table">
+            <thead>
+              <tr class="row-red">
+                <th>KODE</th>
+                <th>VALIDASI PENGAKTIFAN FRONT / DISPOSAL</th>
+                <th>KETERANGAN</th>
+              </tr>
+            </thead>
+            <tbody id="supportRouteBody"></tbody>
+          </table>
+
+          <table class="mini-table signoff-table">
+            <thead>
+              <tr>
+                <th>Dibuat Oleh:</th>
+                <th>Diperiksa Oleh:</th>
+                <th>Disetujui Oleh:</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr class="sign-space">
+                <td></td>
+                <td></td>
+                <td></td>
+              </tr>
+              <tr>
+                <td><strong>LEAD OF MINE</strong></td>
+                <td><strong>LEAD OF MINE</strong></td>
+                <td><strong>SECTION HEAD</strong></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
       </div>
     </section>
   </main>
