@@ -23,6 +23,14 @@ const el = {
   metaFleetLabel: document.getElementById('metaFleetLabel'),
   metaSupportLabel: document.getElementById('metaSupportLabel'),
 
+  kpiFleetBlocks: document.getElementById('kpiFleetBlocks'),
+  kpiFleetSub: document.getElementById('kpiFleetSub'),
+  kpiHaulingUnits: document.getElementById('kpiHaulingUnits'),
+  kpiHaulingSub: document.getElementById('kpiHaulingSub'),
+  kpiSupportUnits: document.getElementById('kpiSupportUnits'),
+  kpiSupportSub: document.getElementById('kpiSupportSub'),
+  kpiMasterSummary: document.getElementById('kpiMasterSummary'),
+
   fleetBuilderForm: document.getElementById('fleetBuilderForm'),
   fleetSlotSelect: document.getElementById('fleetSlotSelect'),
   fleetMaterial: document.getElementById('fleetMaterial'),
@@ -116,6 +124,42 @@ function getActiveShiftAllocations() {
     });
 
   return { usedUnits, usedOperators };
+}
+
+function renderDashboardKpi() {
+  const d = el.opDate.value;
+  const s = el.opShift.value;
+
+  const activeFleets = state.fleetSettings.filter(
+    (f) => String(f.date || '').slice(0, 10) === d && String(f.shift) === s && String(f.status || 'ACTIVE').toUpperCase() === 'ACTIVE'
+  );
+
+  let excaCount = 0;
+  let truckCount = 0;
+  activeFleets.forEach((f) => {
+    if (f.excavator_code) excaCount += 1;
+    truckCount += parseJsonArray(f.trucks_json).length;
+  });
+
+  const savedSupport = state.supportSettings.filter(
+    (item) => String(item.date || '').slice(0, 10) === d && String(item.shift) === s
+  );
+  const totalSupport = savedSupport.length + state.supportDraft.length;
+
+  const hadirCount = state.manpower.filter(
+    (m) => String(m.status_absensi || 'HADIR').toUpperCase() === 'HADIR'
+  ).length;
+
+  el.kpiFleetBlocks.textContent = String(activeFleets.length);
+  el.kpiFleetSub.textContent = `Shift ${s} · ${d || '-'}`;
+
+  el.kpiHaulingUnits.textContent = String(excaCount + truckCount);
+  el.kpiHaulingSub.textContent = `${excaCount} EX · ${truckCount} HD`;
+
+  el.kpiSupportUnits.textContent = String(totalSupport);
+  el.kpiSupportSub.textContent = `${savedSupport.length} tersimpan · ${state.supportDraft.length} draft`;
+
+  el.kpiMasterSummary.textContent = `${state.routes.length} / ${hadirCount}`;
 }
 
 function renderRoutes() {
@@ -298,6 +342,14 @@ function renderSupportTable() {
   `).join('');
 }
 
+function refreshViews() {
+  syncDayAndLabels();
+  renderDashboardKpi();
+  renderFleetSelectors();
+  renderFleetGrid();
+  renderSupportTable();
+}
+
 async function loadAllData() {
   setStatus('Memuat...');
   try {
@@ -312,10 +364,8 @@ async function loadAllData() {
     state.supportSettings = data.supportSettings || [];
 
     renderRoutes();
-    renderFleetSelectors();
     renderSupportSelectors();
-    renderFleetGrid();
-    renderSupportTable();
+    refreshViews();
     setStatus('Terhubung ke Sheets', true);
   } catch (err) {
     setStatus('Error', false);
@@ -438,6 +488,7 @@ el.supportForm.addEventListener('submit', (e) => {
 
   el.supportLastPos.value = '';
   el.supportKet.value = '';
+  renderDashboardKpi();
   renderSupportTable();
 });
 
@@ -478,20 +529,8 @@ el.saveSupportBtn.addEventListener('click', async () => {
   }
 });
 
-el.opDate.addEventListener('change', () => {
-  syncDayAndLabels();
-  renderFleetSelectors();
-  renderFleetGrid();
-  renderSupportTable();
-});
-
-el.opShift.addEventListener('change', () => {
-  syncDayAndLabels();
-  renderFleetSelectors();
-  renderFleetGrid();
-  renderSupportTable();
-});
-
+el.opDate.addEventListener('change', refreshViews);
+el.opShift.addEventListener('change', refreshViews);
 el.refreshBtn.addEventListener('click', loadAllData);
 el.printBtn.addEventListener('click', () => window.print());
 
