@@ -1,13 +1,16 @@
 :root {
-  --bg: #eef2f6;
+  --bg: #e6ebf1;
   --paper: #ffffff;
   --ink: #0f172a;
-  --muted: #64748b;
+  --muted: #526071;
   --line: #cbd5e1;
+  --pit-dark: #0b1120;
+  --pit-slate: #1e293b;
+  --amber: #d97706;
+  --amber-bright: #f59e0b;
   --navy: #0f3d73;
-  --green: #16a34a;
+  --green: #15803d;
   --red: #dc2626;
-  --amber: #f59e0b;
 }
 
 * {
@@ -17,13 +20,15 @@
 body {
   margin: 0;
   font-family: "Segoe UI", Roboto, system-ui, -apple-system, sans-serif;
-  background: var(--bg);
+  background:
+    radial-gradient(circle at top right, rgba(245, 158, 11, 0.08), transparent 36%),
+    var(--bg);
   color: var(--ink);
   font-size: 13px;
 }
 
 .topbar {
-  background: #0f172a;
+  background: linear-gradient(90deg, var(--pit-dark) 0%, var(--pit-slate) 100%);
   color: #ffffff;
   padding: 14px 20px;
   display: flex;
@@ -31,18 +36,46 @@ body {
   justify-content: space-between;
   align-items: center;
   gap: 12px;
+  border-bottom: 3px solid var(--amber-bright);
+}
+
+.brand-wrap {
+  display: flex;
+  align-items: stretch;
+  gap: 12px;
+}
+
+.hazard-stripe {
+  width: 8px;
+  border-radius: 2px;
+  background: repeating-linear-gradient(
+    135deg,
+    var(--amber-bright),
+    var(--amber-bright) 6px,
+    #111827 6px,
+    #111827 12px
+  );
+}
+
+.eyebrow {
+  font-size: 0.68rem;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  color: var(--amber-bright);
+  margin-bottom: 2px;
 }
 
 .topbar h1 {
   margin: 0;
-  font-size: 1.1rem;
-  letter-spacing: 0.03em;
+  font-size: 1.12rem;
+  letter-spacing: 0.04em;
+  font-weight: 800;
 }
 
 .subtitle {
   margin: 2px 0 0;
-  color: #94a3b8;
-  font-size: 0.8rem;
+  color: #cbd5e1;
+  font-size: 0.78rem;
 }
 
 .topbar-actions {
@@ -54,15 +87,17 @@ body {
 .status-pill {
   background: #1e293b;
   color: #e2e8f0;
+  border: 1px solid #475569;
   padding: 5px 10px;
   border-radius: 999px;
-  font-size: 0.75rem;
-  font-weight: 600;
+  font-size: 0.74rem;
+  font-weight: 700;
 }
 
 .status-pill.ok {
-  background: #dcfce7;
-  color: #166534;
+  background: rgba(22, 163, 74, 0.18);
+  border-color: #22c55e;
+  color: #bbf7d0;
 }
 
 .tabbar {
@@ -77,23 +112,76 @@ body {
   border: none;
   background: transparent;
   padding: 11px 16px;
-  font-weight: 600;
+  font-weight: 700;
   color: var(--muted);
   cursor: pointer;
   border-bottom: 3px solid transparent;
 }
 
 .tab-btn.active {
-  color: var(--navy);
-  border-bottom-color: var(--navy);
+  color: var(--pit-dark);
+  border-bottom-color: var(--amber);
 }
 
 .page {
-  max-width: 1280px;
+  max-width: 1320px;
   margin: 16px auto 36px;
   padding: 0 14px;
   display: grid;
   gap: 14px;
+}
+
+.kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 10px;
+}
+
+.kpi-card {
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-left: 5px solid var(--pit-slate);
+  border-radius: 6px;
+  padding: 11px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.05);
+}
+
+.kpi-amber {
+  border-left-color: var(--amber);
+}
+
+.kpi-blue {
+  border-left-color: var(--navy);
+}
+
+.kpi-green {
+  border-left-color: var(--green);
+}
+
+.kpi-slate {
+  border-left-color: var(--pit-dark);
+}
+
+.kpi-label {
+  font-size: 0.7rem;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  color: var(--muted);
+}
+
+.kpi-value {
+  font-size: 1.35rem;
+  font-weight: 800;
+  color: var(--ink);
+  line-height: 1.15;
+}
+
+.kpi-sub {
+  font-size: 0.75rem;
+  color: var(--muted);
 }
 
 .sheet-card {
@@ -101,12 +189,12 @@ body {
   border: 1px solid var(--line);
   border-radius: 6px;
   padding: 14px;
-  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.05);
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.06);
 }
 
 .meta-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
   gap: 10px;
 }
 
@@ -120,18 +208,19 @@ body {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  padding: 8px 12px;
+  padding: 9px 12px;
   color: #ffffff;
   border-radius: 4px;
   margin-bottom: 12px;
+  border-left: 5px solid var(--amber-bright);
 }
 
-.banner-blue {
-  background: var(--navy);
+.banner-mining {
+  background: linear-gradient(90deg, var(--pit-dark) 0%, var(--navy) 100%);
 }
 
 .banner-green {
-  background: #15803d;
+  background: linear-gradient(90deg, #14532d 0%, var(--green) 100%);
 }
 
 .sheet-banner h2 {
@@ -142,8 +231,10 @@ body {
 
 .sheet-meta-tag {
   font-size: 0.78rem;
-  font-weight: 600;
-  opacity: 0.95;
+  font-weight: 700;
+  background: rgba(255, 255, 255, 0.14);
+  padding: 3px 8px;
+  border-radius: 4px;
 }
 
 .tab-panel {
@@ -187,7 +278,7 @@ body {
 }
 
 label {
-  font-weight: 600;
+  font-weight: 700;
   font-size: 0.78rem;
   color: #334155;
 }
@@ -200,6 +291,12 @@ select {
   font-size: 0.84rem;
   background: #ffffff;
   color: var(--ink);
+}
+
+input:focus,
+select:focus {
+  outline: 2px solid rgba(217, 119, 6, 0.35);
+  border-color: var(--amber);
 }
 
 .truck-picker-grid {
@@ -231,15 +328,19 @@ select {
 }
 
 .sub-heading {
-  font-weight: 700;
-  font-size: 0.85rem;
-  margin: 12px 0 8px;
+  font-weight: 800;
+  font-size: 0.84rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  margin: 14px 0 8px;
+  padding-left: 8px;
+  border-left: 4px solid var(--amber);
   color: var(--ink);
 }
 
 .fleet-cards-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(285px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
   gap: 10px;
 }
 
@@ -251,18 +352,19 @@ select {
 }
 
 .fleet-block-head {
-  background: #1d4ed8;
+  background: var(--pit-dark);
   color: #ffffff;
   padding: 6px 8px;
   font-weight: 700;
   font-size: 0.78rem;
   display: flex;
   justify-content: space-between;
+  border-bottom: 2px solid var(--amber-bright);
 }
 
 .fleet-block-sub {
-  background: #dbeafe;
-  color: #1e3a8a;
+  background: #fef3c7;
+  color: #78350f;
   padding: 4px 8px;
   font-size: 0.74rem;
   font-weight: 700;
@@ -287,7 +389,7 @@ select {
 }
 
 .fleet-block-foot {
-  background: #fef3c7;
+  background: #f8fafc;
   padding: 5px 8px;
   font-weight: 700;
   font-size: 0.75rem;
@@ -317,12 +419,12 @@ select {
 }
 
 .row-green th {
-  background: #4ade80;
-  color: #052e16;
+  background: #15803d;
+  color: #ffffff;
 }
 
 .row-red th {
-  background: #ef4444;
+  background: #b91c1c;
   color: #ffffff;
 }
 
@@ -341,7 +443,7 @@ select {
   border: none;
   border-radius: 4px;
   padding: 7px 12px;
-  font-weight: 600;
+  font-weight: 700;
   font-size: 0.8rem;
   cursor: pointer;
 }
@@ -352,8 +454,9 @@ select {
 }
 
 .btn-primary {
-  background: var(--navy);
+  background: var(--pit-dark);
   color: #ffffff;
+  border-bottom: 2px solid var(--amber-bright);
 }
 
 .btn-secondary {
@@ -367,7 +470,7 @@ select {
 }
 
 .btn-accent {
-  background: #0284c7;
+  background: var(--amber);
   color: #ffffff;
 }
 
