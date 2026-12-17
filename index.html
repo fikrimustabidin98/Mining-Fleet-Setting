@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mining Fleet Setting</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div>
+      <h1>Mining Fleet Setting</h1>
+      <p class="subtitle">Penyusunan alokasi Excavator &amp; Dump Truck per Front &amp; Shift</p>
+    </div>
+    <div class="topbar-actions">
+      <span id="syncStatus" class="badge badge-neutral">Siap</span>
+      <button id="refreshBtn" type="button" class="btn btn-secondary">Refresh Data</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <div id="alertBox" class="alert hidden" role="alert"></div>
+
+    <section class="card">
+      <h2>Form Penyusunan Fleet</h2>
+      <form id="fleetForm" class="form-grid">
+        <div class="field">
+          <label for="dateInput">Tanggal Operasi</label>
+          <input id="dateInput" name="date" type="date" required />
+        </div>
+
+        <div class="field">
+          <label for="shiftInput">Shift</label>
+          <select id="shiftInput" name="shift" required>
+            <option value="SHIFT_1">SHIFT_1 (Siang)</option>
+            <option value="SHIFT_2">SHIFT_2 (Malam)</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="frontInput">Front / Pit</label>
+          <input id="frontInput" name="front_pit" type="text" placeholder="Contoh: Pit North - Seam B" required />
+        </div>
+
+        <div class="field">
+          <label for="materialInput">Material</label>
+          <select id="materialInput" name="material">
+            <option value="OB">OB (Overburden)</option>
+            <option value="COAL">COAL</option>
+            <option value="ORE">ORE</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="excavatorSelect">Pilih Excavator (1 Unit)</label>
+          <select id="excavatorSelect" name="excavator_code" required>
+            <option value="">-- Memuat unit excavator --</option>
+          </select>
+          <small id="excavatorHint" class="hint"></small>
+        </div>
+
+        <div class="field">
+          <label for="actorInput">Dispatcher / PIC</label>
+          <input id="actorInput" name="updated_by" type="text" placeholder="Nama / NIK / Dispatcher" value="dispatcher" />
+        </div>
+
+        <div class="field field-full">
+          <div class="trucks-header">
+            <label>Pilih Dump Truck Tersedia</label>
+            <span id="ratioSummary" class="ratio-pill">Truck terpilih: 0 | Est. Match Factor: -</span>
+          </div>
+          <div id="trucksContainer" class="trucks-grid">
+            <p class="muted">Memuat daftar dump truck...</p>
+          </div>
+        </div>
+
+        <div class="field field-full form-actions">
+          <button id="submitBtn" type="submit" class="btn btn-primary">Simpan Fleet</button>
+          <button id="resetBtn" type="button" class="btn btn-secondary">Reset Pilihan</button>
+        </div>
+      </form>
+    </section>
+
+    <section class="card">
+      <div class="section-head">
+        <h2>Daftar Fleet Tersimpan</h2>
+        <span id="fleetCount" class="muted">0 fleet</span>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Fleet ID</th>
+              <th>Tanggal</th>
+              <th>Shift</th>
+              <th>Front / Pit</th>
+              <th>Material</th>
+              <th>Excavator</th>
+              <th>Dump Truck</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody id="fleetTableBody">
+            <tr>
+              <td colspan="8" class="muted center">Belum ada data fleet.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>
